@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>NK.ART - Handmade Goods</title>
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --pink:#f6bfd9; --purple:#7762bd; --ink:#2b2640; --paper:#fffdfb;
+      --glass:rgba(255,255,255,.6); --muted:#6b6b6b; --ring:rgba(119,98,189,.25);
+      --rule-blue:#a7c5ff; --rule-gap:30px;
+      --margin-rule-x:56px;
+      --content-pad-left:84px;
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family:'Quicksand',sans-serif; color:var(--ink); line-height:1.6;
+      display:flex; flex-direction:column;
+      background:
+        radial-gradient(circle at 2px 2px, rgba(0,0,0,.05) 2px, transparent 2.5px) 0 0/16px 16px,
+        linear-gradient(180deg,#fff 0%, #fffafc 70%, #fff 100%);
+    }
+
+    header{position:sticky; top:0; z-index:20; backdrop-filter:saturate(1.1) blur(8px); background:var(--pink); border-bottom:1px solid rgba(0,0,0,.06)}
+    .header-inner{max-width:1120px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:16px; padding:14px 20px}
+    .logo{display:flex; align-items:center; gap:12px}
+    .logo img{height:48px; width:48px; border-radius:50%; box-shadow:0 2px 8px rgba(0,0,0,.08); background:var(--paper)}
+    .logo h1{font-family:'Pacifico',cursive; color:var(--purple); font-size:1.7rem; letter-spacing:.3px}
+
+    nav{display:flex; gap:10px; flex-wrap:wrap}
+    nav a{
+      --bg:transparent; text-decoration:none; color:var(--purple); font-weight:600;
+      padding:8px 14px; border-radius:999px; border:1px solid rgba(119,98,189,.25); background:var(--paper);
+      box-shadow:0 1px 0 rgba(255,255,255,.9) inset; position:relative;
+      transition:transform .15s ease, background .2s ease, border-color .2s ease;
+    }
+    nav a:hover{transform:translateY(-1px); border-color:rgba(119,98,189,.45); background:rgba(119,98,189,.06)}
+    nav a:focus-visible{outline:3px solid var(--ring); outline-offset:2px}
+
+    main{flex:1; display:flex; align-items:center; justify-content:center; padding:28px}
+    .container{max-width:1120px; width:100%}
+
+    .workspace{
+      position:relative; padding:26px; border-radius:20px;
+      box-shadow:0 10px 30px rgba(0,0,0,.06), 0 3px 10px rgba(119,98,189,.06) inset;
+      background:linear-gradient(180deg, rgba(255,255,255,.9), rgba(255,255,255,.95));
+      border:1px solid rgba(0,0,0,.05);
+    }
+    .tape{position:absolute; width:80px; height:22px; background:repeating-linear-gradient(45deg, var(--pink), var(--pink) 8px, #ffd7eb 8px, #ffd7eb 16px); top:-10px; left:26px; transform:rotate(-6deg); box-shadow:0 2px 6px rgba(0,0,0,.15); opacity:.85; border-radius:4px}
+    .tape.right{left:auto; right:26px; transform:rotate(7deg)}
+
+    .carousel{position:relative; min-height:420px}
+    .panel{
+      position:absolute; inset:0; display:flex;
+      opacity:0; transform:translateX(24%);
+      transition:transform .45s cubic-bezier(.2,.8,.2,1), opacity .35s ease;
+      pointer-events:none;
+    }
+    .panel.active{opacity:1; transform:translateX(0); pointer-events:auto; z-index:2}
+    .panel.exit-left{transform:translateX(-24%); opacity:0}
+
+    .sheet{
+      background:linear-gradient(180deg, var(--paper), #fffefe);
+      border-radius:16px; border:1px solid rgba(0,0,0,.06);
+      box-shadow:0 10px 30px rgba(0,0,0,.07), 0 1px 0 rgba(255,255,255,.9) inset;
+      padding:24px 24px 24px var(--content-pad-left);
+      width:100%; position:relative; overflow:hidden;
+    }
+
+    .sheet::before{
+      content:""; position:absolute; inset:0; z-index:0;
+      background:
+        linear-gradient(
+          to bottom,
+          transparent calc(var(--rule-gap) - 1px),
+          var(--rule-blue) calc(var(--rule-gap) - 1px),
+          var(--rule-blue) var(--rule-gap)
+        ) 0 0/100% var(--rule-gap);
+      opacity:.9; pointer-events:none;
+    }
+
+    .sheet::after{
+      content:""; position:absolute; top:0; bottom:0; left:var(--margin-rule-x); width:2px; z-index:0;
+      background:rgba(255,105,97,.55); pointer-events:none;
+    }
+
+    .sheet > *{position:relative; z-index:1}
+
+    .sheet h2{font-weight:700; color:var(--purple); letter-spacing:.2px; display:flex; align-items:center; gap:10px; margin-bottom:8px}
+    .sheet p{color:#3b3b3b}
+
+    .callout{
+      display:inline-block; margin-top:6px; padding:6px 10px; border-radius:8px;
+      background:linear-gradient(180deg,#fff5fb,#fff);
+      border:1px dashed rgba(119,98,189,.35); font-size:.9rem; color:#5a4a86;
+    }
+
+    .shop-items{
+      display:flex; gap:18px; margin-top:16px; padding:2px 4px 10px 0;
+      overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory;
+      -webkit-overflow-scrolling:touch;
+      position:relative;
+      mask-image: linear-gradient(90deg, rgba(0,0,0,.05), #000 24px, #000 calc(100% - 24px), rgba(0,0,0,.05));
+    }
+    .shop-items::-webkit-scrollbar{display:none}
+    .shop-items{scrollbar-width:none}
+
+    .item{
+      flex:0 0 220px; scroll-snap-align:start;
+      background:#fff; border:1px solid rgba(0,0,0,.06);
+      border-radius:14px; padding:14px; text-align:center;
+      box-shadow:0 6px 18px rgba(0,0,0,.05);
+      transition:transform .18s ease, box-shadow .2s ease;
+    }
+    .item:hover{transform:translateY(-3px); box-shadow:0 10px 26px rgba(0,0,0,.08)}
+    .item img{max-width:100%; border-radius:10px; margin-bottom:10px; display:block}
+    .item h3{font-size:1rem; color:var(--ink); margin-bottom:4px}
+    .price{font-weight:700; color:var(--purple)}
+
+    #shop .sheet::before,
+    #shop .sheet::after{pointer-events:none}
+    #shop .sheet .shop-items::before,
+    #shop .sheet .shop-items::after{
+      content:""; position:absolute; top:0; bottom:0; width:28px; z-index:2; pointer-events:none;
+    }
+    #shop .sheet .shop-items::before{left:0;  background:linear-gradient(90deg, #fff, rgba(255,255,255,0))}
+    #shop .sheet .shop-items::after{ right:0; background:linear-gradient(270deg, #fff, rgba(255,255,255,0))}
+
+    .links a{color:var(--purple); font-weight:600; text-decoration:none; border-bottom:1px dashed rgba(119,98,189,.4)}
+    .links a:hover{border-bottom-color:rgba(119,98,189,.8)}
+
+    footer{border-top:1px solid rgba(0,0,0,.06); background:linear-gradient(180deg, rgba(255,255,255,.85), rgba(255,255,255,.95)); text-align:center; padding:16px; color:#6a5f8d}
+
+    @media (max-width:720px){
+      .sheet{padding:18px 18px 18px var(--content-pad-left)}
+      .header-inner{padding:12px 14px}
+      .logo h1{font-size:1.5rem}
+      .item{flex-basis:200px}
+    }
+    @media (prefers-reduced-motion:reduce){
+      .panel, nav a, .item{transition:none}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">
+        <img src="./SRC/logo.png" alt="NK.ART logo">
+        <h1>NK.ART</h1>
+      </div>
+      <nav>
+        <a href="#commissions" onclick="showPanel('commissions');return false;">Commissions</a>
+        <a href="#shop" onclick="showPanel('shop');return false;">Shop</a>
+        <a href="#contact" onclick="showPanel('contact');return false;">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="workspace">
+        <span class="tape"></span>
+        <span class="tape right"></span>
+
+        <div class="carousel">
+          <section id="commissions" class="panel active">
+            <article class="sheet">
+              <h2>Custom Commissions</h2>
+              <p>Want something personal? I take custom digital art commissions—from cute character badges to full pieces.</p>
+              <a class="callout" href="/commissions" target="_blank" rel="noopener noreferrer">Open for a limited number of slots</a>
+              <div style="margin-top:14px">
+                <p>Turnarounds, pricing tiers, and usage rights are outlined in my commission sheet.</p>
+                <p style="margin-top:8px"><a class="links" href="#">View commission info</a></p>
+              </div>
+            </article>
+          </section>
+
+          <section id="shop" class="panel">
+            <article class="sheet">
+              <h2>Shop Keychains & Stickers</h2>
+              <div class="shop-items">
+                <div class="item">
+                  <img src="./SRC/cow.png" alt="Pumpkin Spice Cow 1 Sticker">
+                  <h3>Cow Sticker</h3>
+                  <div class="price">$5.32</div>
+                </div>
+                <div class="item">
+                  <img src="./SRC/cow 2.png" alt="Pumpkin Spice Cow 1 Glossy Sticker">
+                  <h3>Pumpkin Spice Cow 1 Sticker</h3>
+                  <div class="price">$4.59</div>
+                </div>
+                <div class="item">
+                  <img src="./SRC/cow 3.png" alt="Maxine Boba Tea Sticker">
+                  <h3>Kawaii Cow button</h3>
+                  <div class="price">$3.74</div>
+                </div>
+                <div class="item">
+                  <img src="./SRC/freakshow.png" alt="Another Sticker">
+                  <h3>Freakshow boba sticker</h3>
+                  <div class="price">$3.50</div>
+                </div>
+              </div>
+            </article>
+          </section>
+
+          <section id="contact" class="panel">
+            <article class="sheet">
+              <h2>Get In Touch</h2>
+              <p class="links">Email: <a href="mailto:xnikitty@gmail.com">xnikitty@gmail.com</a></p>
+              <p class="links">Instagram: <a href="#">@nk.art</a></p>
+              <p style="margin-top:10px;color:var(--muted);font-size:.95rem">I usually reply within 1–2 business days.</p>
+            </article>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <p>&copy; 2025 NK.ART. All rights reserved.</p>
+  </footer>
+
+  <script>
+    let current = document.querySelector(".panel.active");
+    function showPanel(id){
+      const next = document.getElementById(id);
+      if(!next || next===current) return;
+      current.classList.remove("active");
+      current.classList.add("exit-left");
+      next.classList.add("active");
+      setTimeout(()=>{ current.classList.remove("exit-left"); current = next; }, 450);
+    }
+  </script>
+</body>
+</html>
